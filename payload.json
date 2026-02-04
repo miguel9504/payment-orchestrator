@@ -1,0 +1,19 @@
+{
+    "client_transaction_id": "CLIENT-TX-FILE-001",
+    "amount": 15050,
+    "currency": "PEN",
+    "country_code": "PE",
+    "payment_method_id": "MASTERCARD",
+    "webhook_url": "https://webhook.site/b9d8c4a9-7e9c-4f1a-b3d1-3e4b1a1a7a0e",
+    "redirect_url": "https://example.com/redirect",
+    "description": "Prueba desde archivo JSON snake_case",
+    "customer": {
+        "document_type": "DNI",
+        "document_number": "87654321",
+        "country_calling_code": "+51",
+        "phone_number": "912345678",
+        "email": "ana.garcia.test@example.com",
+        "first_name": "Ana",
+        "first_last_name": "Garcia"
+    }
+}

@@ -1,0 +1,155 @@
+pay
+Prueba Técnica Desarrollador Senior Java
+Objetivo de la Prueba:
+Diseñar un Microservicio para un API de Orquestación de Transacciones con el modelo
+de Arquitectura Hexagonal usando Spring Boot que cumpla con las siguientes
+características:
+Contexto General:
+* La aplicación debe permitir el ingreso de información a través de una interfaz
+Restfull.
+* Debe verificarse la obligatoriedad de la información ingresada.
+* Lainformación ingresada debe almacenarse en un repositorio de datos.
+* Se debe poder consultar la información almacenada en el repositorio de datos
+a través de un API de consulta.
+* Teneren cuentalos siguientes aspectos:
+o Arquitectura para el diseño de aplicaciones.
+o Conceptos de POO.
+o Buenas prácticas de desarrollo de software.
+Modelado de la Aplicación:
+1. API(Contrato):
+* Disenar un contrato de API REST que permita la ejecución de una
+transacción.
+* El contrato debe definir claramente:
+o Método HTTP y Endpoint.
+o Estructura del Request y Response.
+o Códigos de respuesta HTTP esperados (éxito y error).
+o Mensajes de error estandarizados.
+* El diseño debe evidenciar buenas prácticas de APIs (nombres claros,
+consistencia, versíonomíento).
+* Todos los nombres de los campos del API deben utilizar snake_case.
+2. Creación de interfaces deintegración InboundHTTP: Se debe crear unainterfaz que
+permita el ingreso por parte de los clientes de la siguiente información:
+* Campos del Request: Estos son los campos requeridos en Iq¡ww_ctm
+
+o
+o
+Campos obligatorios
+= Identificador único de la transacción en el sistema Cliente.
+= Monto de la transacción en centavos (sin separador decimal).
+= Código de la moneda de tres letras (ISO 4217).
+= Código de país de dos letras (1SO 3166-1 Alfa-2).
+= |dentificador del Método de Pago.
+= URL de Webhook para actualizaciones del estado de las
+transacciones.
+= URL para redirigir al cliente después del pago.
+" Objeto de información del cliente.
+Campos Opcionales
+= Descripción de la transacción.
+= Tiempo de expiración del enlace de pagos.
+Campos del Objeto Cliente
+= Tipos de documento legal del cliente.
+". Número de documento legal del cliente.
+= Código de llamada del país del cliente.
+". Número de teléfono sin código de país sin formato.
+= Dirección de correo electrónico del cliente.
+=. Primer nombre del Cliente.
+= Segundo nombre del Cliente.
+= Primer apellido del Cliente.
+= Segundo apellido del Cliente.
+* Campos del Response: Estos son los campos que debe retornar el API.
+o
+o
+Campos obligatorios
+= Código de respuesta del Proceso. El valor 000 debe indicar que la
+acción se realizo de forma exitosa. Se debe diseñar un diccionario
+de códigos de error de acuerdo con las posibles validaciones que
+realice el microservicio.
+= Mensaje descriptivo del resultado de la operación para el valor 000
+en el campo Código el valor es “Successful operation”.
+= Campo para destinado a la respuesta de la API, este campo debe
+ser variable.
+Campos del Objeto Transacción:
+= |dentificador único de transacción asignado por el microservicio.
+". Campo de la fecha de procesamiento de la transacción.
+= Identificador único de la transacción en el sistema Cliente.
+= Identificador del Método de Pago. 
+Código de la moneda de tres letras (ISO 4217).
+= Código de país de dos letras (1SO 3166-1 Alfa-2).
+= Descripción de la transacción.
+3. Lógica (Back End):
+* El procesamiento de la transacción debe soportar múltiples integraciones
+con componentes adaptadores, un componente adaptador es un
+Microservicio que se integra con un proveedor de transacciones.
+* El Orquestador debe almacenar la información en base de datos antes
+de enviar la transacción al proveedor seleccionado.
+* El Orguestador debe validar la obligatoriedad de los datos ingresados y
+el formato de estos (correo, números, texto, etc.).
+4. Almacenamiento: La información debe quedar almacenada en un repositorio
+de datos. Diseñe la estructura relacional de la base de datos y utilice el ORM de
+su preferencia para poder acceder a ellos.
+5. Acceso a datos: Cree un API que permita consultar la información de una
+transacción almacenada en el repositorio dado su identificador. 
+
+
+--> pasos propuestos por gemini
+Configuración y Estructura del Proyecto (Arquitectura Hexagonal):
+
+Inicializaremos y organizaremos el proyecto Spring Boot para reflejar la Arquitectura Hexagonal. Crearemos los paquetes principales: domain (para los objetos de negocio puros), application (para los casos de uso y puertos), e infrastructure (para los adaptadores de entrada y salida).
+Definición del Modelo de Dominio:
+
+Crearemos las clases principales del negocio (Transaction, Customer, etc.) como POJOs (Plain Old Java Objects) sin dependencias de frameworks. Estas clases representarán el corazón de la aplicación.
+Creación de Puertos (Interfaces del Core):
+
+Definiremos las interfaces (puertos) en la capa de application que dictarán los contratos para la lógica de negocio y las integraciones. Por ejemplo: TransactionUseCase (para la lógica), TransactionRepositoryPort (para la persistencia) y PaymentGatewayPort (para los proveedores externos).
+Implementación de los Casos de Uso (Lógica Central):
+
+Desarrollaremos la implementación de los casos de uso definidos en los puertos. Aquí vivirá la lógica de orquestación principal: validar la transacción, guardarla en la base de datos y, finalmente, llamar al adaptador del proveedor de pagos.
+Adaptador de Entrada: API REST (Driving Adapter):
+
+Implementaremos el controlador REST (TransactionController) como un adaptador de entrada. Crearemos los DTOs (Data Transfer Objects) para el Request y el Response, usando la convención snake_case para los campos y aplicando las validaciones de datos requeridas (ej. campos obligatorios, formato).
+Adaptador de Salida: Persistencia (Driven Adapter):
+
+Implementaremos el adaptador para la base de datos. Esto incluye:
+Diseñar el modelo relacional y crear las entidades JPA.
+Crear un repositorio (ej. usando Spring Data JPA).
+Construir la clase adaptadora que implemente el TransactionRepositoryPort y se comunique con la base de datos.
+Adaptador de Salida: Integración con Proveedor (Driven Adapter):
+
+Crearemos un adaptador para interactuar con los proveedores de pago externos. Para esta prueba, podemos simular esta integración con un componente (MockPaymentGatewayAdapter) que implemente el PaymentGatewayPort, demostrando la capacidad del sistema para extenderse a múltiples proveedores.
+Implementación del API de Consulta:
+
+Añadiremos el endpoint y la lógica necesaria para permitir la consulta de una transacción por su identificador único, siguiendo el flujo desde el controlador hasta la base de datos a través de las capas de la arquitectura.
+Manejo de Errores y Estandarización de Respuestas:
+
+Estableceremos un sistema centralizado de manejo de excepciones para capturar errores (de validación, negocio, etc.) y devolver respuestas HTTP estandarizadas, incluyendo los códigos de error y mensajes descriptivos definidos.
+Pruebas, Comentarios y Documentación:
+
+A lo largo de todo el proceso, escribiremos pruebas unitarias y de integración para asegurar la calidad y el correcto funcionamiento. Nos aseguraremos de que todo el código, incluyendo nombres de variables, métodos, clases y comentarios, esté estrictamente en inglés y documentaremos la API (por ejemplo,con OpenAPI/Swagger).
+
+--> email --> 
+Hola Miguel Angel,
+
+Espero que estés muy bien.
+
+Gracias por el espacio en la entrevista inicial. De acuerdo con lo conversado y tras revisar tu perfil, queremos invitarte a avanzar a la siguiente etapa del proceso, correspondiente a la prueba técnica para el rol de Senior Software Engineer (Backend / Fullstack – enfoque Backend) .
+
+Adjunto a este correo encontrarás el documento con las instrucciones de la prueba, diseñado por el equipo técnico de la compañía y orientado a evaluar criterio técnico, calidad de código y toma de decisiones, más que una implementación extensa.
+
+Indicaciones generales:
+El foco está en cómo estructuras la solución y explica tus decisiones técnicas.
+Se espera una propuesta técnica completa, incluyendo código base, README y los entregables descritos en la prueba
+Se espera que abordes explícitamente validaciones, manejo de errores y consideraciones no funcionales, aun cuando la solución funcional esté completa
+Puedes apoyarte en buenas prácticas como Clean Code, principios SOLID y diseño de servicios.
+Valoramos claridad, orden y criterio técnico por encima de la cantidad de código.
+Las instrucciones detalladas están en el documento adjunto
+Tiempo de entrega:
+El plazo máximo de entrega es el miércoles 4 de enero, 11:59 pm
+
+Una vez que recibamos tu solución, el equipo técnico realizará la revisión correspondiente y, de avanzar, coordinaremos la siguiente conversación
+
+Si tienes alguna inquietud puntual sobre el alcance de la prueba, no dudes en escribirnos.
+
+Gracias nuevamente por tu interés y el tiempo dedicado al proceso
+
+Un saludo cordial,
+
